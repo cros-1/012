@@ -1,0 +1,35 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap');
+:root{ --primary:#1f4ad8; --text:#0a0d14; --text2:#4b5563; --bg:#ffffff; --tile:#f4f6fb; --muted:#6b7280; --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.08); }
+*{box-sizing:border-box} html,body{height:100%} body{margin:0; font-family:'Tajawal', system-ui, Arial; background:var(--bg); color:var(--text);}
+.navbar{position:sticky; top:0; z-index:50; backdrop-filter:blur(8px); background:color-mix(in oklab,var(--bg) 80%, transparent); border-bottom:1px solid color-mix(in oklab, var(--tile) 70%, #0000)}
+.navbar .wrap{display:flex; align-items:center; justify-content:space-between; padding:10px 14px}
+.navlinks{display:flex; gap:16px}
+.navlinks a{color:var(--text); text-decoration:none; font-weight:700; padding:10px 14px; border-radius:12px}
+.navlinks a:hover{background:var(--tile)}
+.hero{position:relative; display:flex; align-items:center; justify-content:center; min-height:220px; text-align:center; background:var(--bg)}
+.title3d{font-weight:800; font-size:clamp(28px,5vw,52px); letter-spacing:.4px; color:#111; text-shadow:0 1px 0 #e5e7eb, 0 2px 0 #d1d5db, 0 4px 8px rgba(0,0,0,.15)}
+.banner{position:absolute; inset:0; background-position:center; background-size:cover; opacity:.1; pointer-events:none}
+.canvas-bg{position:absolute; inset:0; pointer-events:none; opacity:.22}
+.wrap{width:min(1120px,92%); margin:0 auto}
+.section{background:var(--tile); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px; margin:18px 0}
+.honors-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px}
+.honor-card{background:#fff; border-radius:18px; box-shadow:var(--shadow); padding:14px; text-align:center}
+.honor-card .icon{height:120px; display:flex; align-items:center; justify-content:center}
+.honor-card .name{font-weight:800; margin-top:6px; color:var(--text)}
+.honor-card .desc{color:var(--text2); font-size:.95rem}
+.honor-card img.avatar{width:96px; height:96px; border-radius:50%; object-fit:cover; box-shadow:0 8px 16px rgba(0,0,0,.15); border:3px solid #fff; margin-top:8px}
+.links-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px}
+.link-tile{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-radius:18px; padding:18px; text-decoration:none; background:linear-gradient(180deg, color-mix(in oklab, var(--primary) 90%, #fff), color-mix(in oklab, var(--primary) 50%, #000)); color:#fff; box-shadow:0 10px 24px rgba(31,74,216,.25); transition:transform .18s ease, box-shadow .18s ease}
+.link-tile:hover{transform:translateY(-4px); box-shadow:0 16px 36px rgba(31,74,216,.35)}
+.link-icon{width:50px; height:50px; border-radius:14px; background:rgba(255,255,255,.18); display:flex; align-items:center; justify-content:center; font-size:26px}
+.link-title{font-weight:800; text-align:center}
+.ads{display:flex; align-items:center; gap:12px; overflow:hidden}
+.ads .track{display:flex; gap:18px; animation:mar 25s linear infinite; white-space:nowrap}
+.ads .item{display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px; padding:8px 12px; box-shadow:var(--shadow)}
+.ads .item img{width:28px; height:28px; object-fit:cover; border-radius:8px}
+@keyframes mar{from{transform:translateX(100%)} to{transform:translateX(-100%)}}
+.footer{text-align:center; color:#777; padding:40px 10px; font-size:.95rem}
+.hidden{display:none !important}
+.drag{cursor:grab} .drag:active{cursor:grabbing}
+.edit-row input{width:100%; padding:10px; border-radius:12px; border:1px solid #e5e7eb}

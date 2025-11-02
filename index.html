@@ -1,0 +1,155 @@
+
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>قطاع عمليات وسط الرياض</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="wrap">
+      <div class="brand" style="font-weight:800;"></div>
+      <div class="navlinks">
+        <a href="index.html">الرئيسية</a>
+        <a href="#honors">لوحات الشرف</a>
+        <a href="login.html">لوحة التحكم</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div id="heroBanner" class="banner hidden"></div>
+    <canvas id="bgCanvas" class="canvas-bg hidden"></canvas>
+    <h1 class="title3d">قطاع عمليات وسط الرياض</h1>
+  </header>
+
+  <main class="wrap">
+    <section id="honors" class="section hidden">
+      <h3 style="margin-top:0">لوحات الشرف</h3>
+      <div id="honorsGrid" class="honors-grid"></div>
+    </section>
+
+    <section class="section">
+      <h3 style="margin-top:0">الروابط السريعة</h3>
+      <div id="linksGrid" class="links-grid"></div>
+    </section>
+
+    <section id="adsSection" class="section hidden">
+      <div class="ads">
+        <div class="track" id="adsTrack"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">منصة قطاع عمليات وسط الرياض</footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js";
+    import { firebaseConfig } from './firebase-config.js';
+    import { trophySVG, shieldSVG, starSVG, crownSVG } from './icons.js';
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const qs = s => document.querySelector(s);
+    const heroBanner = qs('#heroBanner');
+    const bgCanvas = qs('#bgCanvas');
+
+    const applyVars = (vars)=> vars && Object.entries(vars).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+
+    onValue(ref(db,'settings'), s=>{
+      const v = s.val()||{};
+      if(v.themeVars) applyVars(v.themeVars);
+      if(v.textMain) document.documentElement.style.setProperty('--text', v.textMain);
+      if(v.textAlt)  document.documentElement.style.setProperty('--text2', v.textAlt);
+      if(v.bannerURL && v.showBanner){ heroBanner.style.backgroundImage=`url(${v.bannerURL})`; heroBanner.classList.remove('hidden'); } else heroBanner.classList.add('hidden');
+      if(v.bgMotionEnabled){ bgCanvas.classList.remove('hidden'); startBackground(v.bgMotionType||'waves'); } else { bgCanvas.classList.add('hidden'); stopBackground(); }
+    });
+
+    // sort links by order asc
+    onValue(ref(db,'links'), snap=>{
+      const grid = qs('#linksGrid'); grid.innerHTML='';
+      const obj = snap.val()||{};
+      const arr = Object.entries(obj).map(([id,l])=>({id,...l})).sort((a,b)=>(a.order||0)-(b.order||0));
+      arr.forEach(l=>{
+        if(!l.title||!l.url) return;
+        const a=document.createElement('a'); a.href=l.url; a.target="_blank"; a.rel="noopener"; a.className='link-tile';
+        a.innerHTML=`<div class="link-icon">${l.emoji||'🔗'}</div><div class="link-title">${l.title}</div>`;
+        grid.appendChild(a);
+      });
+    });
+
+    onValue(ref(db,'ads'), snap=>{
+      const obj=snap.val()||{}; const arr=Object.values(obj);
+      const sec=qs('#adsSection'); const track=qs('#adsTrack');
+      if(!arr.length){ sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden'); track.innerHTML='';
+      arr.forEach(a=>{
+        const item=document.createElement('div'); item.className='item';
+        if(a.imageUrl){ const img=document.createElement('img'); img.src=a.imageUrl; item.appendChild(img); }
+        const span=document.createElement('span'); span.textContent=a.text||''; item.appendChild(span);
+        track.appendChild(item);
+      });
+    });
+
+    onValue(ref(db,'honor'), snap=>{
+      const obj=snap.val()||{}; const list=Object.values(obj);
+      const sec=qs('#honors'); const grid=qs('#honorsGrid');
+      if(!list.length){ sec.classList.add('hidden'); return; }
+      sec.classList.remove('hidden'); grid.innerHTML='';
+      list.forEach(b=>{
+        const card=document.createElement('div'); card.className='honor-card';
+        const iconBox=document.createElement('div'); iconBox.className='icon';
+        const color=b.iconColor || getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#1f4ad8';
+        let svg=shieldSVG(color); if(b.icon==='trophy') svg=trophySVG(color); else if(b.icon==='star') svg=starSVG(color); else if(b.icon==='crown') svg=crownSVG(color);
+        // award style
+        const wrapper=document.createElement('div'); wrapper.innerHTML=svg;
+        if(b.style==='glass'){ wrapper.style.filter='drop-shadow(0 10px 20px rgba(0,0,0,.2))'; wrapper.style.opacity='.95'; }
+        if(b.style==='neon'){ wrapper.style.filter='drop-shadow(0 0 12px '+color+')'; }
+        if(b.style==='crystal'){ wrapper.style.filter='drop-shadow(0 14px 22px rgba(0,0,0,.25)) saturate(1.2) contrast(1.1)'; }
+        iconBox.appendChild(wrapper); card.appendChild(iconBox);
+        if(b.imageUrl){ const img=document.createElement('img'); img.src=b.imageUrl; img.className='avatar'; card.appendChild(img); }
+        const name=document.createElement('div'); name.className='name'; name.textContent=b.title||'تكريم';
+        const desc=document.createElement('div'); desc.className='desc'; desc.textContent=[b.center,b.members].filter(Boolean).join(' — ');
+        card.append(name,desc); grid.appendChild(card);
+      });
+    });
+
+    // Canvas background
+    let rafId=null, ctx=null, t=0, mode='waves';
+    function startBackground(m='waves'){
+      mode=m; const c=bgCanvas; const dpr=window.devicePixelRatio||1;
+      c.width=innerWidth*dpr; c.height=220*dpr; c.style.height='220px';
+      ctx=c.getContext('2d'); ctx.scale(dpr,dpr); t=0;
+      cancelAnimationFrame(rafId); loop();
+      window.addEventListener('resize', onResize);
+    }
+    function stopBackground(){ cancelAnimationFrame(rafId); rafId=null; ctx=null; window.removeEventListener('resize', onResize); }
+    function onResize(){ if(!ctx) return; startBackground(mode); }
+    function loop(){
+      if(!ctx) return; ctx.clearRect(0,0,innerWidth,220);
+      const primary=getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#1f4ad8';
+      if(mode==='particles'){ drawParticles(ctx, primary);} else { drawWaves(ctx, primary);}
+      t+=0.008; rafId=requestAnimationFrame(loop);
+    }
+    function drawWaves(ctx, color){
+      for(let i=0;i<3;i++){
+        ctx.beginPath(); ctx.moveTo(0,160);
+        for(let x=0;x<=innerWidth;x+=8){ const y=160+Math.sin((x*0.01)+(t+i))*12*(i+1); ctx.lineTo(x,y); }
+        ctx.strokeStyle=hexWithAlpha(color,0.20 - i*0.05); ctx.lineWidth=3 - i*0.5; ctx.stroke();
+      }
+    }
+    function drawParticles(ctx,color){
+      for(let i=0;i<60;i++){
+        const x=(Math.sin(t*0.8+i)*0.5+0.5)*innerWidth; const y=(Math.cos(t*0.6+i)*0.5+0.5)*200;
+        ctx.beginPath(); ctx.arc(x,y, i%7?1.6:2.8, 0, Math.PI*2);
+        ctx.fillStyle=hexWithAlpha(color, i%5?0.18:0.35); ctx.fill();
+      }
+    }
+    function hexWithAlpha(hex,a){ const c=hex.replace('#',''); const r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16); return `rgba(${r},${g},${b},${a})`; }
+  </script>
+</body>
+</html>
